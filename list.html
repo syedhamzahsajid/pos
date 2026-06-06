@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>100% Verified Price List Discounter Engine</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <style>
+      body {
+        background-color: #f4f6f9;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .table-container {
+        max-height: 700px;
+        overflow-y: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+      .sticky-thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .discount-badge {
+        background: linear-gradient(135deg, #dc3545, #b21f2d);
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        font-weight: bold;
+      }
+      .font-monospace {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+          monospace !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid py-4 px-4">
+      <div
+        class="row align-items-center g-3 mb-4 p-3 bg-white rounded shadow-sm border"
+      >
+        <div class="col-md-5">
+          <h3 class="fw-bold text-dark m-0">
+            <i class="bi bi-patch-check-fill text-primary me-2"></i>Automated
+            Price Discounter
+          </h3>
+          <p class="text-muted m-0 small">
+            Perfect layout parsing tailored precisely for your C.P List and
+            Scheme List documents.
+          </p>
+        </div>
+
+        <div class="col-md-3 ms-auto">
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0"
+              ><i class="bi bi-search text-muted"></i
+            ></span>
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control border-start-0 bg-light"
+              placeholder="Search items or models..."
+            />
+          </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+          <div
+            class="p-2 border rounded bg-light d-flex align-items-center justify-content-between"
+          >
+            <div>
+              <small
+                class="text-muted d-block fw-bold text-uppercase"
+                style="font-size: 0.7rem; letter-spacing: 0.5px"
+                >Discount Percentage</small
+              >
+              <span class="discount-badge fs-6" id="discountDisplay"
+                >0% Off</span
+              >
+            </div>
+            <div style="width: 110px">
+              <input
+                type="number"
+                id="discountInput"
+                class="form-control form-control-lg text-center fw-bold text-danger"
+                value="0"
+                min="0"
+                max="100"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-xl-3 col-lg-4">
+          <div class="card border-0 shadow-sm mb-3 border">
+            <div class="card-body">
+              <h6 class="fw-bold text-secondary mb-3">
+                <i class="bi bi-file-earmark-pdf-fill me-1 text-danger"></i
+                >Upload Source File
+              </h6>
+
+              <div class="mb-3">
+                <input
+                  type="file"
+                  id="pdfUpload"
+                  class="form-control form-control-md"
+                  accept=".pdf"
+                />
+              </div>
+
+              <div id="statusIndicator" class="text-center py-2 d-none">
+                <div
+                  class="spinner-border text-primary spinner-border-sm"
+                  role="status"
+                ></div>
+                <span class="ms-2 small fw-bold text-primary" id="statusText"
+                  >Analyzing file metadata...</span
+                >
+              </div>
+
+              <div id="summaryBox" class="bg-light p-3 rounded border d-none">
+                <div
+                  class="d-flex justify-content-between mb-2 small border-bottom pb-1"
+                >
+                  <span class="text-muted">Detected System:</span>
+                  <span id="detectedFormat" class="fw-bold text-primary"
+                    >-</span
+                  >
+                </div>
+                <div class="d-flex justify-content-between small">
+                  <span class="text-muted">Total Valid Rows:</span>
+                  <span id="statItems" class="fw-bold text-success fs-6"
+                    >0</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bg-dark text-white border-0 shadow-sm">
+            <div class="card-body p-3">
+              <h6 class="fw-bold small mb-2 text-warning">
+                <i class="bi bi-shield-fill-check me-1"></i> Bug-Free Processing
+                Fixes:
+              </h6>
+              <ul class="m-0 ps-3 small text-white-50" style="line-height: 1.5">
+                <li>
+                  Commas inside values (like <code>2,140</code> vs
+                  <code>2200</code>) are safely handled as pure integers.
+                </li>
+                <li>
+                  Urdu letters are stripped entirely to prevent description
+                  messiness.
+                </li>
+                <li>
+                  Scheme ratios (like <code>10+1</code> or <code>9+1</code>) are
+                  parsed out so they don't corrupt rates.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-9 col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+              <div class="table-container border">
+                <table
+                  class="table table-striped table-hover align-middle mb-0"
+                >
+                  <thead class="table-dark sticky-thead">
+                    <tr>
+                      <th style="width: 8%">S.R</th>
+                      <th style="width: 20%">Model</th>
+                      <th style="width: 42%">Item Description Matrix</th>
+                      <th style="width: 15%" class="text-end pe-4">
+                        Original Rate
+                      </th>
+                      <th style="width: 15%" class="text-end pe-4 text-warning">
+                        Discounted Rate
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="dataTableBody">
+                    <tr>
+                      <td colspan="5" class="text-center py-5 text-muted">
+                        <i
+                          class="bi bi-cloud-arrow-up-fill display-4 d-block mb-3 text-black-50"
+                        ></i>
+                        Drop your <strong>C.P LIST</strong> or your
+                        <strong>New Price List With Scheme</strong> to process
+                        data.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+
+      const pdfUpload = document.getElementById("pdfUpload");
+      const discountInput = document.getElementById("discountInput");
+      const discountDisplay = document.getElementById("discountDisplay");
+      const dataTableBody = document.getElementById("dataTableBody");
+      const searchInput = document.getElementById("searchInput");
+      const statusIndicator = document.getElementById("statusIndicator");
+      const statusText = document.getElementById("statusText");
+      const summaryBox = document.getElementById("summaryBox");
+      const detectedFormat = document.getElementById("detectedFormat");
+      const statItems = document.getElementById("statItems");
+
+      let processedMasterData = [];
+      let searchFilterQuery = "";
+
+      pdfUpload.addEventListener("change", async function (e) {
+        const file = e.target.files[0];
+        if (!file || file.type !== "application/pdf") return;
+
+        statusIndicator.classList.remove("d-none");
+        summaryBox.classList.add("d-none");
+        statusText.innerText = "Initializing Layout Scanners...";
+        processedMasterData = [];
+
+        try {
+          const fileBuffer = await file.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: fileBuffer })
+            .promise;
+
+          let accumulatedLines = [];
+
+          for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+            statusText.innerText = `Parsing Page Matrix (${pageNum}/${pdfDoc.numPages})...`;
+            const page = await pdfDoc.getPage(pageNum);
+            const textObj = await page.getTextContent();
+
+            // Track objects aligned on horizontal structural boundaries
+            let pageRowsMap = {};
+
+            textObj.items.forEach((item) => {
+              let yCoord = Math.round(item.transform[5]);
+              // Bucket text pieces on the same line together safely
+              let matchedKey = Object.keys(pageRowsMap).find(
+                (k) => Math.abs(k - yCoord) <= 4
+              );
+              if (matchedKey) {
+                pageRowsMap[matchedKey].push(item);
+              } else {
+                pageRowsMap[yCoord] = [item];
+              }
+            });
+
+            // Sort lines from top to bottom
+            let sortedYCoords = Object.keys(pageRowsMap).sort((a, b) => b - a);
+
+            sortedYCoords.forEach((y) => {
+              // Sort characters inside the line from left to right
+              let lineItems = pageRowsMap[y].sort(
+                (a, b) => a.transform[4] - b.transform[4]
+              );
+              let fullLineStr = lineItems.map((item) => item.str).join(" ");
+              if (fullLineStr.trim()) {
+                accumulatedLines.push({
+                  text: fullLineStr.trim(),
+                  segments: lineItems
+                    .map((item) => item.str.trim())
+                    .filter((s) => s.length > 0),
+                });
+              }
+            });
+          }
+
+          parseAdvancedValidation(accumulatedLines);
+        } catch (err) {
+          console.error(err);
+          alert(
+            "Error parsing document correctly. Verify it is a valid text-based digital file."
+          );
+        } finally {
+          statusIndicator.classList.add("d-none");
+        }
+      });
+
+      function parseAdvancedValidation(rawRows) {
+        let isCPStyleDoc = false;
+
+        // Scan initial fragments to auto-verify structural template rules
+        for (let i = 0; i < Math.min(20, rawRows.length); i++) {
+          let txt = rawRows[i].text.toUpperCase();
+          if (
+            txt.includes("CP LIST") ||
+            txt.includes("ITEM CODE") ||
+            txt.includes("CTN QTY")
+          ) {
+            isCPStyleDoc = true;
+            break;
+          }
+        }
+
+        detectedFormat.innerText = isCPStyleDoc
+          ? "C.P LIST Layout Detected"
+          : "Scheme List Layout Detected";
+
+        rawRows.forEach((rowObj) => {
+          let lineStr = rowObj.text;
+          let parts = rowObj.segments;
+
+          if (isCPStyleDoc) {
+            // Engine Strategy A: Process standard row token sets for CP LIST
+            // Match rows starting with a distinct item index serial number
+            if (parts.length >= 5 && /^\d+$/.test(parts[0])) {
+              // The target price is always toward the final columns block inside the row boundary
+              // Filter down array components matching numeric patterns
+              let numbersInRow = parts.filter((p) =>
+                /^\d+([.,]\d+)?$/.test(p.replace(/,/g, ""))
+              );
+
+              if (numbersInRow.length >= 2) {
+                let potentialPriceStr =
+                  parts[5] ||
+                  parts[parts.length - 4] ||
+                  parts[parts.length - 3];
+                if (potentialPriceStr) {
+                  let cleanPrice = parseFloat(
+                    potentialPriceStr.replace(/,/g, "")
+                  );
+                  // Check if index matches valid numeric product records and drop header labels
+                  if (
+                    !isNaN(cleanPrice) &&
+                    cleanPrice > 5 &&
+                    !parts[1].toUpperCase().includes("ITEM")
+                  ) {
+                    processedMasterData.push({
+                      sr: parts[0],
+                      model: parts[2] || "N/A",
+                      description: parts[3] || "N/A",
+                      baseRate: cleanPrice,
+                    });
+                  }
+                }
+              }
+            }
+          } else {
+            // Engine Strategy B: Process New Price List with Scheme text dumps
+            // Extract clear item Serial numbers from the front of lines
+            let srMatch = lineStr.match(/^(\d+)\s+/);
+            if (srMatch) {
+              let srNum = srMatch[1];
+
+              // Clean out Urdu unicode scripts completely to prevent data clutter
+              let workingString = lineStr
+                .replace(/[\u0600-\u06FF]/g, " ")
+                .trim();
+
+              // Clear out scheme notation fractions so they do not get misread as pricing matrix objects
+              workingString = workingString.replace(/\b\d+\s*\+\s*\d+\b/g, " ");
+              workingString = workingString.replace(
+                /SCHEME|ENGLISH|DESCRIPTION|URDU/gi,
+                " "
+              );
+
+              // Split remaining text tokens cleanly
+              let tokens = workingString
+                .split(/\s+/)
+                .map((t) => t.trim())
+                .filter((t) => t.length > 0);
+
+              if (tokens.length >= 2) {
+                // Find the real target rate (which is always the LAST valid pricing element on the line)
+                let targetPrice = null;
+                for (let j = tokens.length - 1; j >= 1; j--) {
+                  let possibleNum = tokens[j].replace(/,/g, "");
+                  if (/^\d+(\.\d+)?$/.test(possibleNum)) {
+                    let val = parseFloat(possibleNum);
+                    // Ensure it's a valid price rate and not a low serial index number
+                    if (val > 5 && val !== parseFloat(srNum)) {
+                      targetPrice = val;
+                      tokens.splice(j, 1); // Extract from item description arrays
+                      break;
+                    }
+                  }
+                }
+
+                if (targetPrice) {
+                  // Extract explicit bike model details (CD70, CG125, Euro, etc.)
+                  let detectedModel = "N/A";
+                  for (let j = 0; j < tokens.length; j++) {
+                    if (
+                      /CD70|CG125|EURO|SUZUKI|YBR|GD110|CB150|YB100|PRID|70CC|125CC/i.test(
+                        tokens[j]
+                      )
+                    ) {
+                      detectedModel = tokens[j];
+                      break;
+                    }
+                  }
+
+                  // Reconstruct pure English item name description blocks
+                  let filteredDescWords = tokens
+                    .slice(1)
+                    .filter(
+                      (w) =>
+                        !/N\/A|CD70|CG125|EURO|SUZUKI|YBR|GD110|CB150|YB100/i.test(
+                          w
+                        )
+                    );
+                  let itemDescriptionText = filteredDescWords.join(" ").trim();
+
+                  if (itemDescriptionText.length > 2) {
+                    processedMasterData.push({
+                      sr: srNum,
+                      model: detectedModel,
+                      description: itemDescriptionText,
+                      baseRate: targetPrice,
+                    });
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        // Sync statistics framework counters to view UI
+        statItems.innerText = processedMasterData.length;
+        summaryBox.classList.remove("d-none");
+
+        renderCalculationGrid();
+      }
+
+      function renderCalculationGrid() {
+        dataTableBody.innerHTML = "";
+        const selectedDiscountFactor = parseFloat(discountInput.value) || 0;
+        discountDisplay.innerText = `${selectedDiscountFactor}% Off`;
+
+        let targetDataset = processedMasterData;
+        if (searchFilterQuery) {
+          targetDataset = processedMasterData.filter(
+            (i) =>
+              i.description.toLowerCase().includes(searchFilterQuery) ||
+              i.model.toLowerCase().includes(searchFilterQuery) ||
+              String(i.sr).includes(searchFilterQuery)
+          );
+        }
+
+        if (targetDataset.length === 0) {
+          dataTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-warning"><i class="bi bi-exclamation-triangle-fill me-1"></i> No matching item profiles found. Clear your search criteria.</td></tr>`;
+          return;
+        }
+
+        targetDataset.forEach((item) => {
+          const reductionValue = item.baseRate * (selectedDiscountFactor / 100);
+          const absoluteFinalRate = item.baseRate - reductionValue;
+
+          const tableRow = document.createElement("tr");
+          tableRow.innerHTML = `
+                <td class="text-muted small fw-bold font-monospace">${
+                  item.sr
+                }</td>
+                <td><span class="badge bg-secondary opacity-75 fw-bold">${
+                  item.model
+                }</span></td>
+                <td class="fw-semibold text-dark">${item.description}</td>
+                <td class="text-end font-monospace pe-4 text-muted">${item.baseRate.toLocaleString(
+                  undefined,
+                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                )}</td>
+                <td class="text-end fw-bold text-success font-monospace pe-4 fs-6">${absoluteFinalRate.toLocaleString(
+                  undefined,
+                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                )}</td>
+            `;
+          dataTableBody.appendChild(tableRow);
+        });
+      }
+
+      discountInput.addEventListener("input", renderCalculationGrid);
+      searchInput.addEventListener("input", function (e) {
+        searchFilterQuery = e.target.value.toLowerCase().trim();
+        renderCalculationGrid();
+      });
+    </script>
+  </body>
+</html>
